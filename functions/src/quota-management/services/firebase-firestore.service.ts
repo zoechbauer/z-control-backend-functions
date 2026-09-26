@@ -1,6 +1,6 @@
 import { db } from '../../shared/firebase-admin.js';
 import { FieldValue } from 'firebase-admin/firestore';
-import { FireStoreConstants, UserType } from '../../shared/app.constants.js';
+import { FirestoreConstants, UserType } from '../../shared/app.constants.js';
 import {
   CharCountAndTargetLangsResult,
   DeviceInfo,
@@ -40,7 +40,7 @@ export class FirebaseFirestoreService {
   async readContingentData(): Promise<FirestoreContingentData> {
     const doc = await this.db
       .doc(
-        `${FireStoreConstants.getMetaContingentDataDocumentPath(this.collection)}`,
+        `${FirestoreConstants.getMetaContingentDataDocumentPath(this.collection)}`,
       )
       .get();
     return doc.data() as FirestoreContingentData;
@@ -55,7 +55,7 @@ export class FirebaseFirestoreService {
   async readFeatureContingentData(): Promise<FeatureContingentData> {
     const doc = await this.db
       .doc(
-        `${FireStoreConstants.getMetaContingentDataDocumentPath(this.collection)}`,
+        `${FirestoreConstants.getMetaContingentDataDocumentPath(this.collection)}`,
       )
       .get();
     return doc.data() as FeatureContingentData;
@@ -74,7 +74,7 @@ export class FirebaseFirestoreService {
     try {
       const doc = await this.db
         .doc(
-          `${FireStoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
+          `${FirestoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
         )
         .get();
 
@@ -107,7 +107,7 @@ export class FirebaseFirestoreService {
     try {
       const doc = await this.db
         .doc(
-          `${FireStoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
+          `${FirestoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
         )
         .get();
       return doc.exists && doc.data()?.charCount ? doc.data()?.charCount : 0;
@@ -134,7 +134,7 @@ export class FirebaseFirestoreService {
     try {
       const doc = await this.db
         .doc(
-          `${FireStoreConstants.getMetaTotalCharsDocumentPath(this.collection)}`,
+          `${FirestoreConstants.getMetaTotalCharsDocumentPath(this.collection)}`,
         )
         .get();
       return doc.exists && doc.data()?.charCount ? doc.data()?.charCount : 0;
@@ -170,7 +170,7 @@ export class FirebaseFirestoreService {
   async createMissingFeatureContingentData(): Promise<void> {
     let contingentData: FeatureContingentData;
 
-    if (this.collection === FireStoreConstants.COLLECTION_IMAGE_TO_TEXT) {
+    if (this.collection === FirestoreConstants.COLLECTION_IMAGE_TO_TEXT) {
       // important note: chars here are counted as 1 per image,
       // not per character in the extracted text
       contingentData = {
@@ -204,7 +204,7 @@ export class FirebaseFirestoreService {
   ): Promise<void> {
     try {
       const docRef = this.db.doc(
-        `${FireStoreConstants.getMetaContingentDataDocumentPath(this.collection)}`,
+        `${FirestoreConstants.getMetaContingentDataDocumentPath(this.collection)}`,
       );
       const doc = await docRef.get();
       if (!doc.exists) {
@@ -298,7 +298,7 @@ export class FirebaseFirestoreService {
     allDevices: ProgrammerDeviceUID[],
   ): Promise<void> {
     const docRef = this.db.doc(
-      `${FireStoreConstants.getUserMappingUsersCollectionPath(this.collection)}/${
+      `${FirestoreConstants.getUserMappingUsersCollectionPath(this.collection)}/${
         device.userId
       }`,
     );
@@ -358,7 +358,7 @@ export class FirebaseFirestoreService {
     device: ProgrammerDeviceUID,
   ): Promise<void> {
     const docRef = this.db.doc(
-      `${FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(this.collection)}/${
+      `${FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(this.collection)}/${
         device.userId
       }`,
     );
@@ -398,7 +398,7 @@ export class FirebaseFirestoreService {
   async getProgrammerDeviceUIDs(): Promise<ProgrammerDeviceUID[]> {
     try {
       const collectionRef = this.db.collection(
-        `${FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(this.collection)}`,
+        `${FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(this.collection)}`,
       );
       const snapshot = await collectionRef.get();
 
@@ -423,7 +423,7 @@ export class FirebaseFirestoreService {
   async isProgrammerDevice(): Promise<boolean> {
     try {
       const collectionRef = this.db.collection(
-        `${FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(this.collection)}`,
+        `${FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(this.collection)}`,
       );
       const snapshot = await collectionRef.get();
 
@@ -484,7 +484,7 @@ export class FirebaseFirestoreService {
     }
     try {
       const docRef = this.db.doc(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(this.collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(this.collection)}/${userId}`,
       );
       const doc = await docRef.get();
       if (!doc.exists) {
@@ -550,7 +550,7 @@ export class FirebaseFirestoreService {
   private async countUser(type: string): Promise<number> {
     try {
       const collectionRef = this.db.collection(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(this.collection)}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(this.collection)}`,
       );
       return await collectionRef
         .where('type', '==', type)
@@ -641,7 +641,7 @@ export class FirebaseFirestoreService {
     selectedLanguages: string[],
   ): Promise<void> {
     const docRef = this.db.doc(
-      `${FireStoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
+      `${FirestoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
     );
     await docRef.set(
       {
@@ -662,7 +662,7 @@ export class FirebaseFirestoreService {
    */
   private async updateCharCountForCurrentUser(count: number): Promise<void> {
     const docRef = this.db.doc(
-      `${FireStoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
+      `${FirestoreConstants.getUsersCollectionPath(this.collection)}/${this.userId}`,
     );
     await docRef.set(
       {
@@ -683,7 +683,7 @@ export class FirebaseFirestoreService {
    */
   private async updateTotalCharCount(count: number): Promise<void> {
     const totalRef = this.db.doc(
-      `${FireStoreConstants.getMetaTotalCharsDocumentPath(this.collection)}`,
+      `${FirestoreConstants.getMetaTotalCharsDocumentPath(this.collection)}`,
     );
     await totalRef.set(
       {

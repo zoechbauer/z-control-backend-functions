@@ -8,8 +8,8 @@ import vision from '@google-cloud/vision';
 
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
 import { FirebaseFirestoreUtilsService } from '../services/firebase-firestore-utils.service.js';
-import { RecognizeResult } from '../../shared/firebase-firestore.interfaces.js';
-import { FireStoreConstants } from '../../shared/app.constants.js';
+import { RecognizeInputData, RecognizeResult } from '../../shared/firebase-firestore.interfaces.js';
+import { FirestoreConstants } from '../../shared/app.constants.js';
 
 // Initialization
 if (admin.apps?.length === 0) {
@@ -29,17 +29,15 @@ const visionClient = new vision.ImageAnnotatorClient();
  * @returns {Promise<RecognizeResult>} The result containing extracted text and feature type.
  */
 export const extractTextFromImage = onCall(
-  async (request: CallableRequest<{ appId: string; imageBase64: string }>) => {
+  async (request: CallableRequest<RecognizeInputData>) => {
     const { auth } = request;
     const { appId, imageBase64 } = request.data;
 
     // 1. Validation
     validateSecureExtractTextRequest(auth, imageBase64, appId);
 
-    const collection = FireStoreConstants.getCollectionByAppId(appId);
+    const collection = FirestoreConstants.getCollectionByAppId(appId);
     const uid = auth?.uid || '';
-
-    console.log(`extractTextFromImage: uid=${uid}, appId=${appId}`);
 
     // 2. Quota check (your existing service)
     await FirebaseFirestoreUtilsService.validateFeatureContingentOrThrow(
@@ -48,7 +46,7 @@ export const extractTextFromImage = onCall(
     );
 
     // 3. Call Vision API via the official library
-    const extractedText = await executeAnnotateImage(imageBase64);
+    const extractedText = await _executeAnnotateImage(imageBase64);
 
     // 4. Log usage in Firestore
     const firestoreService = new FirebaseFirestoreService(collection, uid);
@@ -68,10 +66,13 @@ export const extractTextFromImage = onCall(
 /**
  * Executes the Vision API text detection on the provided base64 image.
  * Throws HttpsError if the Vision API call fails.
+ * Export is intentionally marked as internal for unit tests — do not use from other modules
  * @param {string} imageBase64 Base64-encoded image contents (may include data URI prefix).
  * @return {Promise<string>} The extracted text (empty string if none).
  */
-async function executeAnnotateImage(imageBase64: string): Promise<string> {
+export async function _executeAnnotateImage(
+  imageBase64: string,
+): Promise<string> {
   try {
     // Library expects Base64 string without data-URI header (remove if present)
     const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
@@ -97,7 +98,7 @@ async function executeAnnotateImage(imageBase64: string): Promise<string> {
  * @param {string} appId The application ID.
  */
 function validateSecureExtractTextRequest(
-  auth: CallableRequest<{ appId: string; imageBase64: string }>['auth'],
+  auth: CallableRequest<RecognizeInputData>['auth'],
   imageBase64: string,
   appId: string,
 ): void {

@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.7] - 2026-09-26
+
+### Added
+
+- Added `logLandingPageVisit`: records landing-page visits to Firestore to track user interactions when Firebase Analytics is disabled. Only accordion interactions that work without Analytics are recorded. When Analytics is enabled, Firebase Analytics will capture visits; Firestore logging remains in place to preserve enabled/disabled counts and ensure metric continuity.
+- Added unit tests for `logLandingPageVisit` to verify Firestore recording behavior.
+- Added unit tests for the `secure-extract-text-from-image` feature to verify correct and secure text extraction from images.
+- Test suite: 249 specs with 99.57% statement coverage.
+
+### Changed
+
+- Renamed class `FireStoreConstants` to `FirestoreConstants` and updated all references accordingly.
+- Used `RecognizeInputData` interface for the input data of the `secure-extract-text-from-image` feature.
+
 ## [2.6] - 2026-07-28
 
 ### Changed

@@ -1,7 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
-import { FireStoreConstants } from '../../shared/app.constants.js';
+import { FirestoreConstants } from '../../shared/app.constants.js';
 import { getErrorMsg } from '../services/utils.js';
 
 /**
@@ -23,7 +23,7 @@ export const isProgrammerDevice = onCall(async (request) => {
 
   // process valid data and check if device is a programmer device
   try {
-    const collection = FireStoreConstants.getCollectionByAppId(appId);
+    const collection = FirestoreConstants.getCollectionByAppId(appId);
     const userId = auth.uid;
 
     const firestoreService = new FirebaseFirestoreService(collection, userId);

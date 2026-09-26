@@ -1,17 +1,17 @@
 import { HttpsError } from 'firebase-functions/v2/https';
 
-// IMPORTANT: Do not change the path of FireStoreConstants
+// IMPORTANT: Do not change the path of FirestoreConstants
 // as it is used in both the functions and the Angular apps.
 // BE: functions/src/shared/app.constants.ts
 // FE: src/app/shared/app.constants.ts
 
 /**
- * FireStoreConstants class provides constants and utility methods for
+ * FirestoreConstants class provides constants and utility methods for
  * Firestore collection paths and user mapping.
  * These constants are used for Firestore contingent data and user mapping collections.
  * Constants for GitHub analytics collections are defined in ./GitHubConstants.ts
  */
-export class FireStoreConstants {
+export class FirestoreConstants {
   // These constants are used for Firestore contingent data and user mapping collections.
   // Constants for GitHub analytics collections are defined in ./GitHubConstants.ts
 
@@ -33,9 +33,9 @@ export class FireStoreConstants {
    * @throws {HttpsError} Throws an HttpsError if an unsupported appId is provided.
    */
   private static readonly APP_TO_COLLECTION: Record<string, string> = {
-    ionic_setup: FireStoreConstants.COLLECTION_IONIC_SETUP,
-    translator: FireStoreConstants.COLLECTION_TRANSLATOR,
-    image_to_text: FireStoreConstants.COLLECTION_IMAGE_TO_TEXT,
+    ionic_setup: FirestoreConstants.COLLECTION_IONIC_SETUP,
+    translator: FirestoreConstants.COLLECTION_TRANSLATOR,
+    image_to_text: FirestoreConstants.COLLECTION_IMAGE_TO_TEXT,
   };
 
   /**
@@ -45,7 +45,7 @@ export class FireStoreConstants {
    * @throws {HttpsError} Throws an HttpsError if an unsupported appId is provided.
    */
   static readonly getCollectionByAppId = (appId: string): string => {
-    const collection = FireStoreConstants.APP_TO_COLLECTION[appId];
+    const collection = FirestoreConstants.APP_TO_COLLECTION[appId];
     if (!collection) {
       throw new HttpsError('invalid-argument', `Unsupported appId: ${appId}`);
     }
@@ -67,7 +67,7 @@ export class FireStoreConstants {
    * @return {string} The Firestore collection path for user mapping programmer devices.
    */
   static readonly getUserMappingProgrammerDevicesCollectionPath = (
-    collection: string
+    collection: string,
   ) => {
     return `${collection}/userMapping/programmerDevices`;
   };

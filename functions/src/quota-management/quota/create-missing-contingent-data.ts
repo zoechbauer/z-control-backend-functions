@@ -1,7 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
 import { getErrorMsg } from '../services/utils.js';
-import { FeatureType, FireStoreConstants } from '../../shared/app.constants.js';
+import { FeatureType, FirestoreConstants } from '../../shared/app.constants.js';
 
 /**
  * Callable function to ensure the contingent data document exists for the current month.
@@ -31,7 +31,7 @@ export const createMissingContingentData = onCall(async (request) => {
   }
 
   try {
-    const collection = FireStoreConstants.getCollectionByAppId(appId);
+    const collection = FirestoreConstants.getCollectionByAppId(appId);
     const userId = auth.uid;
 
     const firestoreService = new FirebaseFirestoreService(collection, userId);

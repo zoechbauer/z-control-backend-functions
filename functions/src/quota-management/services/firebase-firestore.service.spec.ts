@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { FireStoreConstants, UserType } from '../../shared/app.constants.js';
+import { FirestoreConstants, UserType } from '../../shared/app.constants.js';
 import {
   DeviceInfo,
   FeatureContingentData,
@@ -82,7 +82,7 @@ describe('FirebaseFirestoreService', () => {
 
       expect(data, 'data').toEqual(mockDocData);
       expect(mockDoc, 'mockDoc current month').toHaveBeenCalledWith(
-        FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+        FirestoreConstants.getMetaContingentDataDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -101,7 +101,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc, 'mockDoc contingentData').toHaveBeenCalledWith(
-        FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+        FirestoreConstants.getMetaContingentDataDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -128,7 +128,7 @@ describe('FirebaseFirestoreService', () => {
 
       expect(data, 'data').toEqual(mockDocData);
       expect(mockDoc, 'mockDoc current month').toHaveBeenCalledWith(
-        FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+        FirestoreConstants.getMetaContingentDataDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -147,7 +147,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc, 'mockDoc contingentData').toHaveBeenCalledWith(
-        FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+        FirestoreConstants.getMetaContingentDataDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -170,9 +170,7 @@ describe('FirebaseFirestoreService', () => {
       const charCount = await service.getCharCountForCurrentUser();
 
       expect(charCount).toEqual(mockDocData.charCount);
-      expect(mockDoc).toHaveBeenCalledWith(
-        expect.stringContaining(userId),
-      );
+      expect(mockDoc).toHaveBeenCalledWith(expect.stringContaining(userId));
       expect(mockGet).toHaveBeenCalled();
     });
 
@@ -192,9 +190,7 @@ describe('FirebaseFirestoreService', () => {
       const charCount = await service.getCharCountForCurrentUser();
 
       expect(charCount).toEqual(mockDocData.charCount);
-      expect(mockDoc).toHaveBeenCalledWith(
-        expect.stringContaining(userId),
-      );
+      expect(mockDoc).toHaveBeenCalledWith(expect.stringContaining(userId));
       expect(mockGet).toHaveBeenCalled();
     });
 
@@ -213,7 +209,7 @@ describe('FirebaseFirestoreService', () => {
         error,
       );
       expect(mockDoc).toHaveBeenCalledWith(
-        FireStoreConstants.getUsersCollectionPath(collection) + `/${userId}`,
+        FirestoreConstants.getUsersCollectionPath(collection) + `/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -238,9 +234,7 @@ describe('FirebaseFirestoreService', () => {
         await service.getCharCountAndTargetLangsForCurrentUser();
 
       expect(charCount).toEqual(mockDocData);
-      expect(mockDoc).toHaveBeenCalledWith(
-        expect.stringContaining(userId),
-      );
+      expect(mockDoc).toHaveBeenCalledWith(expect.stringContaining(userId));
       expect(mockGet).toHaveBeenCalled();
     });
 
@@ -265,9 +259,7 @@ describe('FirebaseFirestoreService', () => {
         await service.getCharCountAndTargetLangsForCurrentUser();
 
       expect(charCount).toEqual(expectedResult);
-      expect(mockDoc).toHaveBeenCalledWith(
-        expect.stringContaining(userId),
-      );
+      expect(mockDoc).toHaveBeenCalledWith(expect.stringContaining(userId));
       expect(mockGet).toHaveBeenCalled();
     });
 
@@ -289,9 +281,7 @@ describe('FirebaseFirestoreService', () => {
         await service.getCharCountAndTargetLangsForCurrentUser();
 
       expect(charCount).toEqual(mockDocData);
-      expect(mockDoc).toHaveBeenCalledWith(
-        expect.stringContaining(userId),
-      );
+      expect(mockDoc).toHaveBeenCalledWith(expect.stringContaining(userId));
       expect(mockGet).toHaveBeenCalled();
     });
 
@@ -304,13 +294,15 @@ describe('FirebaseFirestoreService', () => {
       const service = new FirebaseFirestoreService(collection, userId);
       service.db = { doc: mockDoc };
 
-      await expect(service.getCharCountAndTargetLangsForCurrentUser()).rejects.toThrow(error);
+      await expect(
+        service.getCharCountAndTargetLangsForCurrentUser(),
+      ).rejects.toThrow(error);
       expect(mockConsoleError).toHaveBeenCalledWith(
         `Error getting char count and target languages for current user: ${userId}`,
         error,
       );
       expect(mockDoc).toHaveBeenCalledWith(
-        FireStoreConstants.getUsersCollectionPath(collection) + `/${userId}`,
+        FirestoreConstants.getUsersCollectionPath(collection) + `/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -332,7 +324,7 @@ describe('FirebaseFirestoreService', () => {
 
       expect(totalCharCount).toEqual(mockDocData.charCount);
       expect(mockDoc).toHaveBeenCalledWith(
-        FireStoreConstants.getMetaTotalCharsDocumentPath(collection),
+        FirestoreConstants.getMetaTotalCharsDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -350,7 +342,7 @@ describe('FirebaseFirestoreService', () => {
 
       expect(totalCharCount).toEqual(0);
       expect(mockDoc).toHaveBeenCalledWith(
-        FireStoreConstants.getMetaTotalCharsDocumentPath(collection),
+        FirestoreConstants.getMetaTotalCharsDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -370,7 +362,7 @@ describe('FirebaseFirestoreService', () => {
         error,
       );
       expect(mockDoc).toHaveBeenCalledWith(
-        FireStoreConstants.getMetaTotalCharsDocumentPath(collection),
+        FirestoreConstants.getMetaTotalCharsDocumentPath(collection),
       );
       expect(mockGet).toHaveBeenCalled();
     });
@@ -431,7 +423,7 @@ describe('FirebaseFirestoreService', () => {
         await service.createMissingContingentData();
 
         expect(mockDoc).toHaveBeenCalledWith(
-          FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+          FirestoreConstants.getMetaContingentDataDocumentPath(collection),
         );
         expect(mockGet).toHaveBeenCalled();
         expect(mockSet).toHaveBeenCalledWith(
@@ -453,7 +445,7 @@ describe('FirebaseFirestoreService', () => {
         await service.createMissingContingentData();
 
         expect(mockDoc).toHaveBeenCalledWith(
-          FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+          FirestoreConstants.getMetaContingentDataDocumentPath(collection),
         );
         expect(mockGet).toHaveBeenCalledWith();
         expect(mockSet).not.toHaveBeenCalled();
@@ -477,7 +469,7 @@ describe('FirebaseFirestoreService', () => {
           expect.any(Error),
         );
         expect(mockDoc).toHaveBeenCalledWith(
-          FireStoreConstants.getMetaContingentDataDocumentPath(collection),
+          FirestoreConstants.getMetaContingentDataDocumentPath(collection),
         );
         expect(mockGet).toHaveBeenCalled();
       });
@@ -639,7 +631,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${
           programmerDevice.userId
         }`,
       );
@@ -677,7 +669,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${
           programmerDevice.userId
         }`,
       );
@@ -710,7 +702,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${
           programmerDevice.userId
         }`,
       );
@@ -752,7 +744,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(collection)}/${
+        `${FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(collection)}/${
           programmerDevice.userId
         }`,
       );
@@ -788,7 +780,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(collection)}/${
+        `${FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(collection)}/${
           programmerDevice.userId
         }`,
       );
@@ -815,7 +807,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await service.getProgrammerDeviceUIDs();
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(
+        FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(
           collection,
         ),
       );
@@ -836,7 +828,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await service.getProgrammerDeviceUIDs();
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(
+        FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(
           collection,
         ),
       );
@@ -890,7 +882,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await service.isProgrammerDevice();
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(
+        FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(
           collection,
         ),
       );
@@ -910,7 +902,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await service.isProgrammerDevice();
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(
+        FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(
           collection,
         ),
       );
@@ -930,7 +922,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await service.isProgrammerDevice();
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(
+        FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(
           collection,
         ),
       );
@@ -955,7 +947,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingProgrammerDevicesCollectionPath(
+        FirestoreConstants.getUserMappingProgrammerDevicesCollectionPath(
           collection,
         ),
       );
@@ -1007,7 +999,7 @@ describe('FirebaseFirestoreService', () => {
       await service.addUser(userId, programmerDeviceUIDs, deviceInfo, isNative);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledExactlyOnceWith(
@@ -1047,7 +1039,7 @@ describe('FirebaseFirestoreService', () => {
       await service.addUser(userId, programmerDeviceUIDs, deviceInfo);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledExactlyOnceWith(
@@ -1087,7 +1079,7 @@ describe('FirebaseFirestoreService', () => {
       await service.addUser(userId, programmerDeviceUIDs, deviceInfo, isNative);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledExactlyOnceWith(
@@ -1145,7 +1137,7 @@ describe('FirebaseFirestoreService', () => {
       await service.addUser(userId, programmerDeviceUIDs, deviceInfo);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledExactlyOnceWith(
@@ -1188,7 +1180,7 @@ describe('FirebaseFirestoreService', () => {
       await service.addUser(userId, programmerDeviceUIDs, deviceInfo);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledExactlyOnceWith(
@@ -1227,7 +1219,7 @@ describe('FirebaseFirestoreService', () => {
       await service.addUser(userId, programmerDeviceUIDs, deviceInfo);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
+        `${FirestoreConstants.getUserMappingUsersCollectionPath(collection)}/${userId}`,
       );
       expect(mockGet).toHaveBeenCalled();
       expect(mockSet).not.toHaveBeenCalled();
@@ -1339,7 +1331,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await (service as any).countUser(UserType.Programmer);
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingUsersCollectionPath(collection),
+        FirestoreConstants.getUserMappingUsersCollectionPath(collection),
       );
       expect(mockWhere).toHaveBeenCalledWith('type', '==', UserType.Programmer);
       expect(result).toBe(3);
@@ -1356,7 +1348,7 @@ describe('FirebaseFirestoreService', () => {
       const result = await (service as any).countUser(UserType.User);
 
       expect(mockCollection).toHaveBeenCalledWith(
-        FireStoreConstants.getUserMappingUsersCollectionPath(collection),
+        FirestoreConstants.getUserMappingUsersCollectionPath(collection),
       );
       expect(mockWhere).toHaveBeenCalledWith('type', '==', UserType.User);
       expect(result).toBe(0);
@@ -1536,7 +1528,7 @@ describe('FirebaseFirestoreService', () => {
       );
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUsersCollectionPath(collection)}/${service.userId}`,
+        `${FirestoreConstants.getUsersCollectionPath(collection)}/${service.userId}`,
       );
       expect(mockSet).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1562,7 +1554,7 @@ describe('FirebaseFirestoreService', () => {
       await (service as any).updateCharCountForCurrentUser(count);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        `${FireStoreConstants.getUsersCollectionPath(collection)}/${service.userId}`,
+        `${FirestoreConstants.getUsersCollectionPath(collection)}/${service.userId}`,
       );
       expect(mockIncrement).not.toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledWith(
@@ -1588,7 +1580,7 @@ describe('FirebaseFirestoreService', () => {
       await (service as any).updateTotalCharCount(count);
 
       expect(mockDoc).toHaveBeenCalledWith(
-        FireStoreConstants.getMetaTotalCharsDocumentPath(collection),
+        FirestoreConstants.getMetaTotalCharsDocumentPath(collection),
       );
       expect(mockSet).toHaveBeenCalledWith(
         expect.objectContaining({

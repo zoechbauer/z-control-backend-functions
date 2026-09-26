@@ -1,7 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
-import { FireStoreConstants } from '../../shared/app.constants.js';
+import { FirestoreConstants } from '../../shared/app.constants.js';
 import { getErrorMsg } from '../services/utils.js';
 import { UpdateProgrammerDeviceUIDsData } from '../../shared/firebase-firestore.interfaces.js';
 
@@ -43,7 +43,7 @@ export const updateProgrammerDeviceUIDs = onCall(async (request) => {
 
   // process valid data and update programmer device UIDs
   try {
-    const collection = FireStoreConstants.getCollectionByAppId(appId);
+    const collection = FirestoreConstants.getCollectionByAppId(appId);
     const userId = auth.uid;
 
     const firestoreService = new FirebaseFirestoreService(collection, userId);

@@ -2,7 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
 import { getErrorMsg } from '../services/utils.js';
-import { FireStoreConstants } from '../../shared/app.constants.js';
+import { FirestoreConstants } from '../../shared/app.constants.js';
 
 /**
  * Callable function to get the list of programmer device UIDs.
@@ -20,7 +20,7 @@ export const getProgrammerDeviceUIDs = onCall(async (request) => {
   }
 
   try {
-    const collection = FireStoreConstants.getCollectionByAppId(appId);
+    const collection = FirestoreConstants.getCollectionByAppId(appId);
     const userId = auth.uid;
 
     const firestoreService = new FirebaseFirestoreService(collection, userId);

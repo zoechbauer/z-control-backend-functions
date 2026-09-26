@@ -1,4 +1,8 @@
-import { onCall, CallableRequest, HttpsError } from 'firebase-functions/v2/https';
+import {
+  onCall,
+  CallableRequest,
+  HttpsError,
+} from 'firebase-functions/v2/https';
 import admin from 'firebase-admin';
 import dotenv from 'dotenv';
 import path from 'node:path';
@@ -7,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { FirebaseFirestoreUtilsService } from '../services/firebase-firestore-utils.service.js';
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
 import { FeatureResult } from '../../shared/firebase-firestore.interfaces.js';
-import { FireStoreConstants } from '../../shared/app.constants.js';
+import { FirestoreConstants } from '../../shared/app.constants.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,7 +33,7 @@ export const secureFeature = onCall(
 
     await validateSecureFeatureRequest(auth, text, appId);
 
-    const collection = FireStoreConstants.getCollectionByAppId(appId);
+    const collection = FirestoreConstants.getCollectionByAppId(appId);
     await FirebaseFirestoreUtilsService.validateFeatureContingentOrThrow(
       collection,
       auth ? auth.uid : '',
@@ -37,11 +41,15 @@ export const secureFeature = onCall(
 
     const functionResult: FeatureResult = await executeFunctionApiOrThrow(text);
 
-    const firestoreService = new FirebaseFirestoreService(collection, auth ? auth.uid : '');
+    const firestoreService = new FirebaseFirestoreService(
+      collection,
+      auth ? auth.uid : '',
+    );
     await firestoreService.addConsumedFeatureChars(text.length);
 
     return functionResult;
-  });
+  },
+);
 
 /**
  * Validates the request for secureFeature Cloud Function.

@@ -76,12 +76,9 @@ export interface SecureFeatureData {
 export interface FeatureResult {
   feature: Record<string, string>;
 }
-
-// TODO use interface and clarify mode
 export interface RecognizeInputData {
   appId: string;
   imageBase64: string;
-  mode: 'document' | 'image';
 }
 export interface RecognizeResult {
   text: string;

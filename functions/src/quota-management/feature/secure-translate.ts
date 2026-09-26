@@ -1,4 +1,8 @@
-import { onCall, CallableRequest, HttpsError } from 'firebase-functions/v2/https';
+import {
+  onCall,
+  CallableRequest,
+  HttpsError,
+} from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import dotenv from 'dotenv';
 import path from 'node:path';
@@ -10,7 +14,7 @@ import {
   TranslationResult,
 } from '../../shared/firebase-firestore.interfaces.js';
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
-import { FireStoreConstants } from '../../shared/app.constants.js';
+import { FirestoreConstants } from '../../shared/app.constants.js';
 import { GoogleTranslateResponse } from '../../shared/google-translate.interfaces.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -46,7 +50,7 @@ export const secureTranslate = onCall(
     );
 
     try {
-      const collection = FireStoreConstants.getCollectionByAppId(appId);
+      const collection = FirestoreConstants.getCollectionByAppId(appId);
       await FirebaseFirestoreUtilsService.validateContingentOrThrow(
         collection,
         auth.uid,
