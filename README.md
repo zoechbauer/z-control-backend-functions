@@ -7,6 +7,7 @@ This repository contains the shared backend logic used by multiple z-control app
 ## What belongs here
 
 This repository is intended for:
+
 - Shared Firebase Cloud Functions.
 - Firestore-related backend utilities and helpers.
 - z-control GitHub Analytics functions and related documentation.
@@ -18,13 +19,14 @@ This repository is not intended for frontend application code.Frontend-specific 
 
 ## Features
 
-- Central source of truth for shared backend code across z-control apps.
+- Single source of truth for shared backend code used by z-control apps.
 - Firebase Cloud Functions for data processing, API handling, and Firebase integration.
-- Firestore utilities and rules-related backend support.
-- Quota management and backend-side error handling.
-- GitHub Analytics functions for automated traffic data fetching and Firestore storage.
-- Unit tests with Vitest and coverage reporting.
-- Documentation for setup, usage, and development workflows.
+- Firestore utilities and helper functions, including rules-related support.
+- Landing-page visit logging to Firestore when analytics are disabled.
+- Quota management and robust backend error handling.
+- GitHub Analytics functions to fetch traffic data and store it in Firestore.
+- Unit tests powered by Vitest with coverage reporting.
+- Comprehensive documentation for setup, usage, and development workflows.
 
 ## Repository policy
 
@@ -54,6 +56,7 @@ z-control-backend-functions/
 │   ├── node_modules/                   # Node dependencies
 │   ├── src/                            # Source code
 │   │   ├── learning-vitest/            # Vitest learning resources
+│   │   ├── log-landing-visit/          # Log landing page visit functions
 │   │   ├── shared/                     # Shared backend utilities
 │   │   ├── github-analytics/           # GitHub Analytics functions
 │   │   ├── quota-management/           # Quota management functions
@@ -63,7 +66,7 @@ z-control-backend-functions/
 │   ├── tsconfig.dev.json               # TypeScript dev config
 │   ├── vitest.config.ts                # Vitest config
 │   ├── vitest.learn.config.ts
-│   ├── run-firebase-emulators.cmd      # sets Java 21 and runs Firebase emulators
+│   ├── run-firebase-emulators.cmd      # sets Java 25 and runs Firebase emulators
 │   ├── package.json                    # Scripts and dependencies
 │   ├── package-lock.json
 │   ├── .eslintrc.cjs
@@ -83,12 +86,12 @@ z-control-backend-functions/
 
 When you need backend changes for a frontend app:
 
-1.Implement the shared backend change in this repository.
-2.Run and verify the backend locally with Firebase emulators with `npm start`.
-3.Connect the target frontend app to the emulator backend.
-4.Test the frontend/backend integration.
-5.Deploy Firebase Functions from this repository only with `npm run deploy`.
-6.Deploy the frontend app separately after backend validation.
+1. Implement the shared backend change in this repository.
+2. Run and verify the backend locally with Firebase emulators with `npm start`.
+3. Connect the target frontend app to the emulator backend.
+4. Test the frontend/backend integration.
+5. Deploy Firebase Functions from this repository only with `npm run deploy`.
+6. Deploy the frontend app separately after backend validation.
 
 This workflow ensures one shared backend source of truth and predictable deployments.
 
@@ -111,7 +114,7 @@ npm install
 
 ```bash
 cd functions
-npm start  # This will set java 25 and run the Firebase emulators
+npm start  # This will set Java 25 and run the Firebase emulators
 ```
 
 ## Testing
@@ -145,6 +148,7 @@ npm run lint -- --fix
 ## Tools
 
 The `tools/` folder contains helper scripts for:
+
 - Backing up non-committed files.
 
 See `tools/README.md` for details.
@@ -160,6 +164,7 @@ This repository is a local development utility for backend work.It does not coll
 ## Contact
 
 For questions, feedback, or support:
+
 - [z-control Support & Feedback](https://z-control-4070.web.app/home)
 - [zcontrol.app.qr@gmail.com](mailto:zcontrol.app.qr@gmail.com)
 
