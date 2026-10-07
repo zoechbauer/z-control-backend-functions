@@ -369,6 +369,27 @@ describe('FirebaseFirestoreService', () => {
   });
 
   describe('create missing contingent data', () => {
+    it('should call createMissingContingentDataExec with ImageToTextContingentData object', async () => {
+      const contingentData: FeatureContingentData = {
+        StopFeatureUsageForAllUsers: false,
+        maxFreeFeatureCharsPerMonthForUser: 50,
+        maxFreeFeatureCharsPerMonth: 1000, // 1000 images
+        maxFreeFeatureCharsBufferPerMonth: 100,
+      };
+      const collection = FirestoreConstants.COLLECTION_IMAGE_TO_TEXT;
+      const service = new FirebaseFirestoreService(collection, userId);
+      const mockCreateMissingContingentDataExec = vi
+        .fn()
+        .mockResolvedValue(undefined);
+      (service as any).createMissingContingentDataExec =
+        mockCreateMissingContingentDataExec;
+
+      await service.createMissingFeatureContingentData();
+      expect(mockCreateMissingContingentDataExec).toHaveBeenCalledWith(
+        contingentData,
+      );
+    });
+
     it('should call createMissingContingentDataExec with FeatureContingentData object', async () => {
       const contingentData: FeatureContingentData = {
         StopFeatureUsageForAllUsers: false,

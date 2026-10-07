@@ -35,11 +35,19 @@ vi.mock('../shared/GitHubConstants.js', () => ({
 
 vi.mock('firebase-functions/v2', () => ({
   https: {
-    onRequest: (handler: any) => handler,
+    onRequest: (optsOrHandler: any, maybeHandler?: any) =>
+      typeof optsOrHandler === 'function' ? optsOrHandler : maybeHandler,
   },
   scheduler: {
-    onSchedule: (_opts: any, handler: any) => handler,
+    onSchedule: (optsOrHandler: any, maybeHandler?: any) =>
+      typeof optsOrHandler === 'function' ? optsOrHandler : maybeHandler,
   },
+}));
+
+vi.mock('firebase-functions/params', () => ({
+  defineSecret: vi.fn(() => ({
+    value: vi.fn(() => 'fake-api-key'),
+  })),
 }));
 
 vi.mock('firebase-admin/firestore', () => ({

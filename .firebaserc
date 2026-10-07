@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "z-control-4070"
+    "default": "z-control-4070",
+    "staging": "z-control-staging"
   }
 }

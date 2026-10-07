@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
 import { FirebaseFirestoreUtilsService } from '../services/firebase-firestore-utils.service.js';
-import { secureTranslate } from './secure-translate.js';
+import { secureTranslate, validateSecureTranslateRequest } from './secure-translate.js';
 import { SecureTranslateData } from '../../shared/firebase-firestore.interfaces.js';
 
 vi.mock('firebase-functions/v2/https', () => ({
@@ -65,13 +65,13 @@ describe('secureTranslate', () => {
     (secureTranslate as any)(makeRequest(data, uid));
 
   const mockFirestoreInstance = (
-    addTranslatedCharsImpl?: ReturnType<typeof vi.fn>
+    addTranslatedCharsImpl?: ReturnType<typeof vi.fn>,
   ) => {
     const addTranslatedChars =
       addTranslatedCharsImpl ?? vi.fn().mockResolvedValue(undefined);
 
     vi.mocked(FirebaseFirestoreService).mockImplementation(function(
-      this: any
+      this: any,
     ) {
       this.addTranslatedChars = addTranslatedChars;
     } as any);
@@ -84,6 +84,12 @@ describe('secureTranslate', () => {
   });
 
   describe('input validation', () => {
+    it('validateSecureTranslateRequest throws unauthenticated when auth is missing', async () => {
+      await expect(
+        validateSecureTranslateRequest(undefined, 'text', 'de', ['en']),
+      ).rejects.toMatchObject({ code: 'unauthenticated' });
+    });
+
     it('throws unauthenticated when auth is missing', async () => {
       await expect(invoke(VALID_DATA)).rejects.toMatchObject({
         code: 'unauthenticated',
@@ -93,7 +99,7 @@ describe('secureTranslate', () => {
 
     it('throws invalid-argument when appId is missing', async () => {
       await expect(
-        invoke({ ...VALID_DATA, appId: '' }, USER_ID)
+        invoke({ ...VALID_DATA, appId: '' }, USER_ID),
       ).rejects.toMatchObject({
         code: 'invalid-argument',
         message: 'appId must be provided.',
@@ -102,7 +108,7 @@ describe('secureTranslate', () => {
 
     it('throws internal when unsupported appId is provided', async () => {
       await expect(
-        invoke({ ...VALID_DATA, appId: 'unsupportedAppId' }, USER_ID)
+        invoke({ ...VALID_DATA, appId: 'unsupportedAppId' }, USER_ID),
       ).rejects.toMatchObject({
         code: 'internal',
         message: 'Unsupported appId: unsupportedAppId',
@@ -132,7 +138,12 @@ describe('secureTranslate', () => {
       },
       {
         name: 'selectedLanguages is not an array',
-        data: { appId, text: 'Hallo', baseLang: 'de', selectedLanguages: 'en' as unknown as string[] },
+        data: {
+          appId,
+          text: 'Hallo',
+          baseLang: 'de',
+          selectedLanguages: 'en' as unknown as string[],
+        },
       },
       {
         name: 'payload object is empty',
@@ -159,36 +170,39 @@ describe('secureTranslate', () => {
   describe('service interactions', () => {
     it('validates contingent using auth uid', async () => {
       vi.mocked(
-        FirebaseFirestoreUtilsService.validateContingentOrThrow
+        FirebaseFirestoreUtilsService.validateContingentOrThrow,
       ).mockRejectedValue(new Error('Translation contingent exceeded'));
 
       await expect(invoke(VALID_DATA, USER_ID)).rejects.toThrow();
 
       expect(
-        vi.mocked(FirebaseFirestoreUtilsService.validateContingentOrThrow)
+        vi.mocked(FirebaseFirestoreUtilsService.validateContingentOrThrow),
       ).toHaveBeenCalledWith(COLLECTION, USER_ID);
     });
 
     it('calls addTranslatedChars with computed count and selected languages', async () => {
       vi.mocked(
-        FirebaseFirestoreUtilsService.validateContingentOrThrow
+        FirebaseFirestoreUtilsService.validateContingentOrThrow,
       ).mockResolvedValue(undefined);
 
       const text = 'Hallo';
       const selectedLanguages = ['en', 'fr', 'nl'];
       const expectedCharCount = text.length * selectedLanguages.length;
       const { addTranslatedChars } = mockFirestoreInstance(
-        vi.fn().mockRejectedValue(new Error('Error adding translated chars'))
+        vi.fn().mockRejectedValue(new Error('Error adding translated chars')),
       );
 
       await expect(
-        invoke({ appId, text, baseLang: 'de', selectedLanguages }, USER_ID)
+        invoke({ appId, text, baseLang: 'de', selectedLanguages }, USER_ID),
       ).rejects.toThrow();
 
-      expect(vi.mocked(FirebaseFirestoreService)).toHaveBeenCalledWith(COLLECTION, USER_ID);
+      expect(vi.mocked(FirebaseFirestoreService)).toHaveBeenCalledWith(
+        COLLECTION,
+        USER_ID,
+      );
       expect(addTranslatedChars).toHaveBeenCalledWith(
         expectedCharCount,
-        selectedLanguages
+        selectedLanguages,
       );
     });
   });
@@ -200,7 +214,7 @@ describe('secureTranslate', () => {
 
     it('calls translation API with text, base language and selected languages', async () => {
       vi.mocked(
-        FirebaseFirestoreUtilsService.validateContingentOrThrow
+        FirebaseFirestoreUtilsService.validateContingentOrThrow,
       ).mockResolvedValue(undefined);
 
       const text = 'Hallo';
@@ -209,7 +223,7 @@ describe('secureTranslate', () => {
       const expectedCharCount = text.length * selectedLanguages.length;
 
       const { addTranslatedChars } = mockFirestoreInstance(
-        vi.fn().mockResolvedValue(undefined)
+        vi.fn().mockResolvedValue(undefined),
       );
 
       const fetchMock = vi.fn().mockImplementation(async (url, options) => {
@@ -234,7 +248,7 @@ describe('secureTranslate', () => {
       vi.stubGlobal('fetch', fetchMock);
 
       await expect(
-        invoke({ appId, text, baseLang, selectedLanguages }, USER_ID)
+        invoke({ appId, text, baseLang, selectedLanguages }, USER_ID),
       ).resolves.toEqual({
         translations: {
           en: 'Translated Hallo from de to en',
@@ -242,10 +256,13 @@ describe('secureTranslate', () => {
           nl: 'Translated Hallo from de to nl',
         },
       });
-      expect(vi.mocked(FirebaseFirestoreService)).toHaveBeenCalledWith(COLLECTION, USER_ID);
+      expect(vi.mocked(FirebaseFirestoreService)).toHaveBeenCalledWith(
+        COLLECTION,
+        USER_ID,
+      );
       expect(addTranslatedChars).toHaveBeenCalledWith(
         expectedCharCount,
-        selectedLanguages
+        selectedLanguages,
       );
       expect(fetchMock).toHaveBeenCalledTimes(selectedLanguages.length);
     });
@@ -272,11 +289,11 @@ describe('secureTranslate', () => {
       }));
 
       vi.doMock('./firebase-firestore.service.js', () => ({
-        FirebaseFirestoreService: vi
-          .fn()
-          .mockImplementation(function(this: any) {
-            this.addTranslatedChars = vi.fn().mockResolvedValue(undefined);
-          }),
+        FirebaseFirestoreService: vi.fn().mockImplementation(function(
+          this: any,
+        ) {
+          this.addTranslatedChars = vi.fn().mockResolvedValue(undefined);
+        }),
       }));
 
       vi.doMock('./firebase-firestore-utils.service.js', () => ({
@@ -288,9 +305,8 @@ describe('secureTranslate', () => {
       const fetchSpy = vi.fn();
       vi.stubGlobal('fetch', fetchSpy);
 
-      const { secureTranslate: secureTranslateNoKey } = await import(
-        './secure-translate.js'
-      );
+      const { secureTranslate: secureTranslateNoKey } =
+        await import('./secure-translate.js');
 
       await expect(
         (secureTranslateNoKey as any)({
@@ -301,7 +317,7 @@ describe('secureTranslate', () => {
             baseLang: 'de',
             selectedLanguages: ['en', 'fr', 'nl'],
           },
-        })
+        }),
       ).rejects.toMatchObject({
         code: 'internal',
         message: 'Google Translate API key is not set.',
@@ -317,7 +333,7 @@ describe('secureTranslate', () => {
 
     it('throws internal error if fetch fails', async () => {
       vi.mocked(
-        FirebaseFirestoreUtilsService.validateContingentOrThrow
+        FirebaseFirestoreUtilsService.validateContingentOrThrow,
       ).mockResolvedValue(undefined);
       const fetchMock = vi.fn().mockResolvedValue({
         ok: false,
@@ -334,8 +350,8 @@ describe('secureTranslate', () => {
             baseLang: 'de',
             selectedLanguages: ['en', 'fr', 'nl'],
           },
-          USER_ID
-        )
+          USER_ID,
+        ),
       ).rejects.toMatchObject({
         code: 'internal',
         message: 'Translation API error: Bad Request',

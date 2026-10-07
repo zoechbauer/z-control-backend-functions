@@ -87,7 +87,7 @@ export const secureTranslate = onCall(
  * @param { string } baseLang - Base language code.
  * @param { string[] } selectedLanguages - Array of target language codes.
  */
-async function validateSecureTranslateRequest(
+export async function validateSecureTranslateRequest(
   auth: CallableRequest<SecureTranslateData>['auth'],
   text: string,
   baseLang: string,

@@ -17,11 +17,13 @@
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run serve",
     "deploy": "npm run build && firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "deploy:staging": "npm run build && firebase deploy --only functions --project staging",
+    "logs": "firebase functions:log",
+    "logs:staging": "firebase functions:log --project staging"
   },
   "type": "module",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "dependencies": {

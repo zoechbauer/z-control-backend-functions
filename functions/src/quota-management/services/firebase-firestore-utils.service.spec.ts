@@ -53,12 +53,9 @@ describe('FirebaseFirestoreUtilsService.isDeepEqual', () => {
     ).toBe(false);
   });
 
-  it('returns false if objects have different keys', () => {
+  it('returns false for objects with same length but different keys', () => {
     expect(
-      FirebaseFirestoreUtilsService.isDeepEqual(
-        { a: 1, nested: { count: 5 } },
-        { 'a': 1, 'a-different': 1, 'nested': { count: 5 } },
-      ),
+      FirebaseFirestoreUtilsService.isDeepEqual({ a: 1, b: 2 }, { a: 1, c: 2 }),
     ).toBe(false);
   });
 

@@ -1,11 +1,19 @@
 import * as logger from 'firebase-functions/logger';
 import { https, scheduler } from 'firebase-functions/v2';
+import { defineSecret } from 'firebase-functions/params';
 
 import { REPOS } from '../shared/GitHubConstants.js';
 import { runGitHubAnalyticsFetch } from './traffic.js';
 import { GithubTrafficEntry } from './types.js';
 import { FieldValue } from 'firebase-admin/firestore';
-import { getAnalyticsData, getHistoryData, getHistoryEntries, updateHistoryData } from './history.js';
+import {
+  getAnalyticsData,
+  getHistoryData,
+  getHistoryEntries,
+  updateHistoryData,
+} from './history.js';
+
+const GITHUB_TOKEN = defineSecret('GITHUB_TOKEN');
 
 /**
  * Scheduled function to fetch GitHub analytics and store in Firestore.
@@ -40,35 +48,39 @@ export const fetchGitHubAnalytics = scheduler.onSchedule(
  * @param res - The HTTP response object.
  * @returns {Promise<void>} Resolves when response is sent.
  */
-export const testGitHubAnalytics = https.onRequest(async (req, res) => {
-  logger.info('testGitHubAnalytics HTTP function started');
-  console.log('testGitHubAnalytics HTTP function started');
-  try {
-    const updateTraffic = req.query.updateTraffic !== 'false';
-    const repoIndexString = req.query.repoIndex;
-    const repoIndex = repoIndexString
-      ? Number.parseInt(repoIndexString as string, 10)
-      : undefined;
+export const testGitHubAnalytics = https.onRequest(
+  { secrets: [GITHUB_TOKEN] },
+  async (req, res) => {
+    logger.info('testGitHubAnalytics HTTP function started');
+    console.log('testGitHubAnalytics HTTP function started');
+    try {
+      const updateTraffic = req.query.updateTraffic !== 'false';
+      const repoIndexString = req.query.repoIndex;
+      const repoIndex = repoIndexString
+        ? Number.parseInt(repoIndexString as string, 10)
+        : undefined;
 
-    await runGitHubAnalyticsFetch(updateTraffic, repoIndex, true);
+      await runGitHubAnalyticsFetch(updateTraffic, repoIndex, true);
 
-    res.setHeader('Content-Type', 'application/json');
-    res.status(200).json({
-      message: 'GitHub analytics fetched and stored data with Firebase logging.',
-    });
-  } catch (error) {
-    logger.error('Error in testGitHubAnalytics:', error);
-    console.error('Error in testGitHubAnalytics:', error);
-    // Send error details in response
-    res.status(500).json({
-      error: `Internal Server Error: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    });
-  }
-  logger.info('testGitHubAnalytics HTTP function ended');
-  console.log('testGitHubAnalytics HTTP function ended');
-});
+      res.setHeader('Content-Type', 'application/json');
+      res.status(200).json({
+        message:
+          'GitHub analytics fetched and stored data with Firebase logging.',
+      });
+    } catch (error) {
+      logger.error('Error in testGitHubAnalytics:', error);
+      console.error('Error in testGitHubAnalytics:', error);
+      // Send error details in response
+      res.status(500).json({
+        error: `Internal Server Error: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      });
+    }
+    logger.info('testGitHubAnalytics HTTP function ended');
+    console.log('testGitHubAnalytics HTTP function ended');
+  },
+);
 
 /**
  * HTTP function to insert missing daily analytics data from
