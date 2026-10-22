@@ -4,6 +4,7 @@ import {
   beforeAll,
   beforeEach,
   describe,
+  expect,
   it,
   test,
 } from 'vitest';
@@ -26,6 +27,7 @@ describe('suite', () => {
     // note: it is an alias for `test`
     test('show execution order', () => {
       console.log(`test ${testNumber}`);
+      expect(testNumber).toBe(1);
     });
   });
 
@@ -38,6 +40,7 @@ describe('suite', () => {
     // note: it is an alias for `test`
     it('should show execution order', () => {
       console.log(`test ${testNumber}`);
+      expect(testNumber).toBe(2);
     });
   });
 });

@@ -31,19 +31,15 @@ export const secureTranslate = onCall(
   { secrets: [GOOGLE_TRANSLATE_API_KEY] },
   async (request: CallableRequest) => {
     const { data, auth } = request;
-    if (!auth) {
-      throw new HttpsError('unauthenticated', 'User must be authenticated.');
-    }
+
+    const uid = auth?.uid || '';
 
     const { appId, text, baseLang, selectedLanguages } =
       data as SecureTranslateData;
 
-    if (typeof appId !== 'string' || appId.trim() === '') {
-      throw new HttpsError('invalid-argument', 'appId must be provided.');
-    }
-
-    await validateSecureTranslateRequest(
+    validateSecureTranslateRequest(
       auth,
+      appId,
       text,
       baseLang,
       selectedLanguages,
@@ -53,13 +49,10 @@ export const secureTranslate = onCall(
       const collection = FirestoreConstants.getCollectionByAppId(appId);
       await FirebaseFirestoreUtilsService.validateContingentOrThrow(
         collection,
-        auth.uid,
+        uid,
       );
 
-      const firestoreService = new FirebaseFirestoreService(
-        collection,
-        auth.uid,
-      );
+      const firestoreService = new FirebaseFirestoreService(collection, uid);
       await firestoreService.addTranslatedChars(
         text.length * selectedLanguages.length,
         selectedLanguages,
@@ -83,18 +76,23 @@ export const secureTranslate = onCall(
  * Validates the request for secureTranslate Cloud Function.
  * Throws HttpsError if validation fails.
  * @param { CallableRequest<SecureTranslateData> } auth - Authentication information.
+ * @param { string } appId - Application ID.
  * @param { string } text - Input text for translation.
  * @param { string } baseLang - Base language code.
  * @param { string[] } selectedLanguages - Array of target language codes.
  */
-export async function validateSecureTranslateRequest(
+export function validateSecureTranslateRequest(
   auth: CallableRequest<SecureTranslateData>['auth'],
+  appId: string,
   text: string,
   baseLang: string,
   selectedLanguages: string[],
-): Promise<void> {
+): void {
   if (!auth) {
     throw new HttpsError('unauthenticated', 'User must be authenticated.');
+  }
+  if (typeof appId !== 'string' || appId.trim() === '') {
+    throw new HttpsError('invalid-argument', 'appId must be provided.');
   }
   if (
     !text ||
@@ -125,8 +123,8 @@ async function translateTextOrThrow(
   }
   const url = `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`;
 
-  const translations: Record<string, string> = {};
-  for (const target of selectedLanguages) {
+  // Execute translation requests in parallel to avoid awaiting inside a loop.
+  const translationPromises = selectedLanguages.map(async (target) => {
     const body = {
       q: text,
       source: baseLang,
@@ -146,6 +144,12 @@ async function translateTextOrThrow(
     }
     const respData = (await response.json()) as GoogleTranslateResponse;
     const translated = respData.data?.translations?.[0]?.translatedText ?? '';
+    return { target, translated };
+  });
+
+  const results = await Promise.all(translationPromises);
+  const translations: Record<string, string> = {};
+  for (const { target, translated } of results) {
     translations[target] = translated;
   }
   return { translations };

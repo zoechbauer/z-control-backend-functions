@@ -31,9 +31,11 @@ export const runGitHubAnalyticsFetch = async (
     const { owner, repo } = REPOS[repoIndex];
     await processRepo(owner, repo, updateTraffic, isLogging);
   } else {
-    for (const { owner, repo } of REPOS) {
-      await processRepo(owner, repo, updateTraffic, isLogging);
-    }
+    // Process all repos in parallel to avoid awaiting inside a loop and improve throughput.
+    const tasks = REPOS.map(({ owner, repo }) =>
+      processRepo(owner, repo, updateTraffic, isLogging),
+    );
+    await Promise.all(tasks);
   }
 };
 

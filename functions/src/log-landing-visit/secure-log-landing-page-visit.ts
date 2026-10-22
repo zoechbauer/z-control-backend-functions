@@ -23,7 +23,7 @@ export const logLandingPageVisit = onCall(
   async (request: CallableRequest<SecureLogLandingPageVisit>) => {
     const { auth, data } = request;
 
-    await validateLandingPageRequest(auth, data);
+    validateLandingPageRequest(auth, data);
 
     const uid = auth?.uid ?? '';
     const { appId, analyticsEnabled, device, event, language } =
@@ -54,7 +54,7 @@ export const logLandingPageVisit = onCall(
  * @param {Object} data The request data containing appId, analyticsEnabled,
  *        device, event, and language.
  */
-async function validateLandingPageRequest(
+function validateLandingPageRequest(
   auth: CallableRequest<SecureLogLandingPageVisit>['auth'],
   data: {
     appId?: string;

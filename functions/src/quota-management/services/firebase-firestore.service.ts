@@ -269,8 +269,9 @@ export class FirebaseFirestoreService {
       throw new TypeError('programmerDeviceUIDs must be an array');
     }
 
-    for (const device of programmerDeviceUIDs) {
-      if (!isValidDevice(device)) continue;
+    // Run device updates in parallel to avoid awaiting inside a loop.
+    const tasks = programmerDeviceUIDs.map(async (device) => {
+      if (!isValidDevice(device)) return;
       try {
         await this.updateUserMappingUsers(device, programmerDeviceUIDs);
         await this.createUserMappingProgrammerDevices(device);
@@ -281,7 +282,9 @@ export class FirebaseFirestoreService {
           error,
         );
       }
-    }
+    });
+
+    await Promise.all(tasks);
   }
 
   /**

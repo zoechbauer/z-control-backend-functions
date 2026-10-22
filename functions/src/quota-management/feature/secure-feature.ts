@@ -31,7 +31,7 @@ export const secureFeature = onCall(
     const appId = request.data?.appId;
     const text = request.data?.text;
 
-    await validateSecureFeatureRequest(auth, text, appId);
+    validateSecureFeatureRequest(auth, text, appId);
 
     const collection = FirestoreConstants.getCollectionByAppId(appId);
     await FirebaseFirestoreUtilsService.validateFeatureContingentOrThrow(
@@ -58,11 +58,11 @@ export const secureFeature = onCall(
  * @param { string } text - Input text for the feature.
  * @param { string } appId - Application ID.
  */
-async function validateSecureFeatureRequest(
+function validateSecureFeatureRequest(
   auth: CallableRequest<{ appId: string; text: string }>['auth'],
   text: string,
   appId: string,
-): Promise<void> {
+): void {
   if (!auth) {
     throw new HttpsError('unauthenticated', 'User must be authenticated.');
   }

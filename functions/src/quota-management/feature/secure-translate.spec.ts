@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service.js';
 import { FirebaseFirestoreUtilsService } from '../services/firebase-firestore-utils.service.js';
-import { secureTranslate, validateSecureTranslateRequest } from './secure-translate.js';
+import { secureTranslate } from './secure-translate.js';
 import { SecureTranslateData } from '../../shared/firebase-firestore.interfaces.js';
 
 vi.mock('firebase-functions/v2/https', () => ({
@@ -84,12 +84,6 @@ describe('secureTranslate', () => {
   });
 
   describe('input validation', () => {
-    it('validateSecureTranslateRequest throws unauthenticated when auth is missing', async () => {
-      await expect(
-        validateSecureTranslateRequest(undefined, 'text', 'de', ['en']),
-      ).rejects.toMatchObject({ code: 'unauthenticated' });
-    });
-
     it('throws unauthenticated when auth is missing', async () => {
       await expect(invoke(VALID_DATA)).rejects.toMatchObject({
         code: 'unauthenticated',

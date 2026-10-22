@@ -45,7 +45,7 @@ export class FirebaseFirestoreService {
       .collection(FirestoreConstants.getUsersSubcollection())
       .doc(this.userId);
 
-    return this.db.runTransaction(async (tx) => {
+    return this.db.runTransaction((tx) => {
       const incrementDailyVisitRef: Record<
         string,
         FirebaseFirestore.FieldValue
@@ -100,7 +100,7 @@ export class FirebaseFirestoreService {
         } as Partial<VisitDoc>,
         { merge: true },
       );
-      return true;
+      return Promise.resolve(true);
     });
   }
 

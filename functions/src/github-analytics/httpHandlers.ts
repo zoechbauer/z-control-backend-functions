@@ -100,14 +100,16 @@ export const insertMissingAnalyticsHistory = https.onRequest(
       const inserted: Record<string, { views: string[]; clones: string[] }> =
         {};
 
-      for (const repoObj of reposToProcess) {
+      // Process repos in parallel to avoid awaiting inside a loop.
+      const repoTasks = reposToProcess.map(async (repoObj) => {
         const { repo } = repoObj;
+        // initialize entry immediately so the response always contains the key
         inserted[repo] = { views: [], clones: [] };
 
         const analyticsData = await getAnalyticsData(repo);
         if (!analyticsData) {
           logger.warn(`No analytics data found for ${repo}.`);
-          continue;
+          return;
         }
 
         const historyData = await getHistoryData(repo);
@@ -115,25 +117,19 @@ export const insertMissingAnalyticsHistory = https.onRequest(
         const { historyViews, historyClones } = getHistoryEntries(historyData);
 
         const historyViewDates = new Set(
-          historyViews.map((v) =>
-            v.timestamp ? v.timestamp.slice(0, 10) : v.date,
-          ),
+          historyViews.map((v) => (v.timestamp ? v.timestamp.slice(0, 10) : v.date)),
         );
         const historyCloneDates = new Set(
-          historyClones.map((c) =>
-            c.timestamp ? c.timestamp.slice(0, 10) : c.date,
-          ),
+          historyClones.map((c) => (c.timestamp ? c.timestamp.slice(0, 10) : c.date)),
         );
 
-        const trafficViews: GithubTrafficEntry[] =
-          analyticsData?.views?.views ?? [];
+        const trafficViews: GithubTrafficEntry[] = analyticsData?.views?.views ?? [];
         const missingViews = trafficViews.filter((v) => {
           const date = v.timestamp ? v.timestamp.slice(0, 10) : v.date;
           return date && !historyViewDates.has(date);
         });
 
-        const trafficClones: GithubTrafficEntry[] =
-          analyticsData?.clones?.clones ?? [];
+        const trafficClones: GithubTrafficEntry[] = analyticsData?.clones?.clones ?? [];
         const missingClones = trafficClones.filter((c) => {
           const date = c.timestamp ? c.timestamp.slice(0, 10) : c.date;
           return date && !historyCloneDates.has(date);
@@ -143,6 +139,7 @@ export const insertMissingAnalyticsHistory = https.onRequest(
           repo,
           timestamp: new Date().toISOString(),
         };
+
         if (missingViews.length > 0) {
           updateData.views = FieldValue.arrayUnion(...missingViews);
           inserted[repo].views = missingViews
@@ -155,6 +152,7 @@ export const insertMissingAnalyticsHistory = https.onRequest(
             .map((c) => c.timestamp || c.date)
             .filter((d): d is string => typeof d === 'string');
         }
+
         if (missingViews.length > 0 || missingClones.length > 0) {
           await updateHistoryData(repo, updateData);
           logger.info('Repo:', repo, 'updateData:', updateData);
@@ -162,7 +160,10 @@ export const insertMissingAnalyticsHistory = https.onRequest(
         } else {
           logger.info('No missing analytics history to insert', { repo });
         }
-      }
+      });
+
+      // Await all repo tasks; allow the outer try/catch to handle any rejection.
+      await Promise.all(repoTasks);
       res.setHeader('Content-Type', 'application/json');
       res.status(200).json({
         message: 'Insert missing analytics history completed.',
