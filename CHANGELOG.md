@@ -1,9 +1,26 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+Welcome to the latest updates for the **z&#8209;control Backend Functions** app.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
+
+## [2.10] – 2026-12-17
+
+### Added
+
+- Added project to SonarLint connected mode for better code quality monitoring and integration with the SonarCloud platform.
+- Added `.vscode/launch.json` to enable debugging Firebase functions directly in VS Code.
+- Added `docs/npm-dependency-workflow.md` to document recommended npm dependency workflows, including install, ci, and update commands.
+- Enabled SonarLint Connected Mode for the project to improve SonarCloud code-quality integration.
+- Added GitHub Copilot instructions in the `.github` directory.
+
+### Changed
+
+- Updated project dependencies in `package.json` and `package-lock.json`.
+- Removed ignoreStrings from lint configuration
+- Removed ESLint's `ignoreStrings` rule, changed `max-Len` to 120 chars and updated unit tests.
+- Test suite: **250 specs with 100% statement coverage.**
 
 ## [2.9] – 2026-10-22
 

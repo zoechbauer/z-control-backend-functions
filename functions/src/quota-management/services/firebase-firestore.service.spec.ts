@@ -238,7 +238,7 @@ describe('FirebaseFirestoreService', () => {
       expect(mockGet).toHaveBeenCalled();
     });
 
-    it('should return empty array for targetLanguages values for the user if target languages do not exist', async () => {
+    it('should return empty array for targetLanguages for the user if target languages do not exist', async () => {
       const mockDocData = {
         charCount: 1234,
       };
@@ -627,7 +627,7 @@ describe('FirebaseFirestoreService', () => {
       ];
     });
 
-    it('should update user mapping users with the provided programmer device if device is marked as user device', async () => {
+    it('should update user mapping users with programmer device if device is marked as user device', async () => {
       const mockSet = vi.fn().mockResolvedValue(undefined);
       const mockGet = vi.fn().mockResolvedValue({
         exists: true,
@@ -698,7 +698,7 @@ describe('FirebaseFirestoreService', () => {
       expect(mockConsoleLog).not.toHaveBeenCalled();
     });
 
-    it('should log and create new user mapping doc with the provided programmer device if user does not exist', async () => {
+    it('should log and create new user mapping doc with the programmer device if user does not exist', async () => {
       const mockSet = vi.fn().mockResolvedValue(undefined);
       const mockGet = vi.fn().mockResolvedValue({
         exists: false,
@@ -744,7 +744,8 @@ describe('FirebaseFirestoreService', () => {
   });
 
   describe('createUserMappingProgrammerDevices', () => {
-    it('should create new programmer device doc with the provided programmer device if device does not exist, but not log', async () => {
+    it('should create new programmer device doc with the provided programmer device ' +
+      'if device does not exist, but not log', async () => {
       const mockSet = vi.fn().mockResolvedValue(undefined);
       const mockGet = vi.fn().mockResolvedValue({
         exists: false,

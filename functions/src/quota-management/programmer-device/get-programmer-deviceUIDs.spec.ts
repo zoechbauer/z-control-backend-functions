@@ -67,7 +67,8 @@ describe('getProgrammerDeviceUIDs', () => {
     await expect(call).rejects.toMatchObject(expected);
   });
 
-  it('should return { programmerDevices: [...] } when firestoreService returns a list of programmer device UIDs', async () => {
+  it('should return { programmerDevices: [...] } when firestoreService returns ' +
+    'a list of programmer device UIDs', async () => {
     const mockProgrammerDevices = [
       {
         deviceUID: 'device1',
@@ -79,7 +80,7 @@ describe('getProgrammerDeviceUIDs', () => {
       },
     ];
     vi.mocked(FirebaseFirestoreService).mockImplementation(function(
-      this: any
+      this: any,
     ) {
       this.getProgrammerDeviceUIDs = vi
         .fn()
@@ -95,7 +96,7 @@ describe('getProgrammerDeviceUIDs', () => {
   it('should throw internal HttpsError if firestoreService.getProgrammerDeviceUIDs throws an error', async () => {
     const error = new Error('Some error');
     vi.mocked(FirebaseFirestoreService).mockImplementation(function(
-      this: any
+      this: any,
     ) {
       this.getProgrammerDeviceUIDs = vi.fn().mockRejectedValue(error);
     } as any);
@@ -109,10 +110,11 @@ describe('getProgrammerDeviceUIDs', () => {
     await expect(call).rejects.toMatchObject(expected);
   });
 
-  it('should throw internal HttpsError with default message if firestoreService.getProgrammerDeviceUIDs throws an error without a message', async () => {
+  it('should throw internal HttpsError with default message ' +
+    'if firestoreService.getProgrammerDeviceUIDs throws an error without a message', async () => {
     const error = new Error();
     vi.mocked(FirebaseFirestoreService).mockImplementation(function(
-      this: any
+      this: any,
     ) {
       this.getProgrammerDeviceUIDs = vi.fn().mockRejectedValue(error);
     } as any);

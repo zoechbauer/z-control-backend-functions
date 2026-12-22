@@ -11,5 +11,9 @@
   },
   "eslint.run": "onSave",
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "files.eol": "\n"
+  "files.eol": "\n",
+  "sonarlint.connectedMode.project": {
+    "connectionId": "z-control apps",
+    "projectKey": "zoechbauer_z-control-backend-functions"
+  }
 }

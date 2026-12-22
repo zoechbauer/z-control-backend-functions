@@ -135,7 +135,8 @@ describe('addUser', () => {
     await expect(call).rejects.toMatchObject(expected);
   });
 
-  it('should throw invalid argument HttpsError if any device in programmerDeviceUIDs is missing userId or name', async () => {
+  it('should throw invalid argument HttpsError ' +
+    'if any device in programmerDeviceUIDs is missing userId or name', async () => {
     const invalidProgrammerDevices = [
       { userId: 'user1', name: 'Device 1' },
       { userId: 'user2' }, // missing name
