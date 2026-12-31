@@ -46,6 +46,7 @@ This separation keeps backend behavior consistent and reduces deployment risk ac
 - ESLint for linting.
 - Java 21 or above for Firebase emulators (required by firebase-tools@15 and later).
 - Java 17 for Firebase Admin SDK (required by firebase-tools versions prior to 15).
+- Github Copilot.
 
 ## Project structure
 
